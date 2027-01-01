@@ -28,7 +28,20 @@ for _, p := range doc.Results().All() {
 
 ## File formats
 
-`Parse` accepts both `.lef` (plain XML) and `.lxf` (zip-wrapped XML) without any configuration — it detects the format automatically from the input stream.
+`Parse` accepts both `.lef` (plain XML) and `.lxf` (zip-wrapped XML) without any configuration — it detects the format automatically from the input stream. Only the first file of a zip archive is read.
+
+## Size limit
+
+`Parse` rejects files over `lenex.DefaultMaxBytes` (64 MiB), so a small zip that unpacks to gigabytes cannot exhaust memory. The limit applies separately to the input and to the XML unpacked from it, counting the bytes actually read. Change it with `WithMaxBytes`, and check for `ErrTooLarge`:
+
+```go
+doc, _, err := lenex.Parse(f, lenex.WithMaxBytes(16<<20))
+if errors.Is(err, lenex.ErrTooLarge) {
+    // tell the user the file is too big
+}
+```
+
+Pass `math.MaxInt64` to effectively remove the limit for trusted files.
 
 ## Core concepts
 
@@ -192,7 +205,7 @@ lenex.StatusEXH, StatusWDR, StatusSICK, StatusRJC
 doc, warnings, err := lenex.Parse(r)
 ```
 
-`err` is non-nil only for unreadable input or malformed XML. `warnings` carries non-fatal issues (currently unused — the type is reserved for future use as real-world malformed files surface).
+`err` is non-nil only for unreadable input, malformed XML or a file over the [size limit](#size-limit) (`lenex.ErrTooLarge`). `warnings` carries non-fatal issues (currently unused — the type is reserved for future use as real-world malformed files surface).
 
 ## Limitations
 

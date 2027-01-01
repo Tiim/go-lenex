@@ -18,8 +18,16 @@ type Warning struct{}
 // Parse reads a LENEX file (either .lef plain XML or .lxf zip-wrapped XML)
 // and returns a fully built Document. The parse pipeline runs to completion
 // before returning; the returned Document is safe for concurrent reads.
-func Parse(r io.Reader) (*Document, []Warning, error) {
-	xmlBytes, err := readXML(r)
+//
+// Files over DefaultMaxBytes fail with an error wrapping ErrTooLarge; use
+// WithMaxBytes to change the limit.
+func Parse(r io.Reader, opts ...Option) (*Document, []Warning, error) {
+	o := options{maxBytes: DefaultMaxBytes}
+	for _, opt := range opts {
+		opt(&o)
+	}
+
+	xmlBytes, err := readXML(r, o.maxBytes)
 	if err != nil {
 		return nil, nil, err
 	}
