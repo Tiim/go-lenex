@@ -10,7 +10,7 @@ import (
 const testXML = `<?xml version="1.0"?><LENEX version="3.0"></LENEX>`
 
 func TestReadXMLPlain(t *testing.T) {
-	got, err := readXML(strings.NewReader(testXML))
+	got, err := readXML(strings.NewReader(testXML), DefaultMaxBytes)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -31,7 +31,7 @@ func TestReadXMLZip(t *testing.T) {
 	}
 	zw.Close()
 
-	got, err := readXML(bytes.NewReader(buf.Bytes()))
+	got, err := readXML(bytes.NewReader(buf.Bytes()), DefaultMaxBytes)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -39,8 +39,9 @@ The library has two layers:
 - `swimtime.go` — SwimTime parsing logic (format: `HH:MM:SS.ss`, or literal `"NT"`).
 
 **Root `lenex` package** — Public API
-- `parse.go` — `Parse(io.Reader)` entry point + full normalization pipeline. Transparently handles `.lef` (plain XML) and `.lxf` (zip-wrapped XML) inputs.
-- `container.go` — Zip magic-byte detection and extraction.
+- `parse.go` — `Parse(io.Reader, ...Option)` entry point + full normalization pipeline. Transparently handles `.lef` (plain XML) and `.lxf` (zip-wrapped XML) inputs.
+- `options.go` — `Option`, `WithMaxBytes`, `DefaultMaxBytes` and `ErrTooLarge`.
+- `container.go` — Zip magic-byte detection and extraction, size limit (counts bytes read, never trusts zip header sizes).
 - `document.go` — `Document`, `meetIndex`, `ResultSet`, and query methods (`Results()`, `Entries()`, `ByClub()`, `ByAthlete()`).
 - `types.go` — All exported domain types: `Performance`, `Athlete`, `Club`, `Event`, `Heat`, `Session`, `Relay`, `Official`, `Judge`, `AgeGroup`, `Ranking`, `TimeStandard`, `RecordList`, `TimeStandardList`, enumerations, and value types.
 
